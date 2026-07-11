@@ -1,0 +1,95 @@
+PANDUAN INSTALASI & PENGGUNAAN (GasOutdoor)
+
+================================================================================
+1. PRASYARAT SYSTEM (SYSTEM REQUIREMENTS)
+================================================================================
+Pastikan komputer anda telah terinstall:
+1. Node.js (Versi 18 atau terbaru direkomendasikan)
+   - Cek versi: node -v
+2. NPM (Terinstall otomatis bersama Node.js)
+   - Cek versi: npm -v
+3. Akun Supabase (untuk database & backend)
+4. Akun Midtrans (untuk payment gateway)
+5. Akun Gmail (untuk fitur notifikasi email/SMTP - Opsional)
+
+================================================================================
+2. LANGKAH INSTALASI
+================================================================================
+
+A. SETUP PROJECT
+----------------
+1. Buka terminal atau command prompt.
+2. Arahkan ke folder project ini.
+3. Jalankan perintah berikut untuk menginstall semua library yang dibutuhkan:
+   
+   npm install
+
+   (Tunggu hingga proses selesai. Pastikan internet stabil)
+
+B. KONFIGURASI ENVIRONMENT VARIABLE (.env)
+------------------------------------------
+1. Buat file baru bernama `.env` di folder root project (sejajar dengan package.json).
+2. Salin konfigurasi di bawah ini ke dalam file `.env` tersebut dan sesuaikan isinya:
+
+   # --- SUPABASE CONFIGURATION ---
+   # Ambil dari Settings -> API di dashboard Supabase project anda
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-public-key
+   SUPABASE_SERVICE_ROLE_KEY=your-service-role-secret-key
+
+   # --- MIDTRANS CONFIGURATION (PAYMENT) ---
+   # Ambil dari Access Keys di dashboard Midtrans (Sandbox/Production)
+   # Set "true" jika sudah live production, "false" untuk testing/sandbox
+   MIDTRANS_IS_PRODUCTION=false
+   
+   NEXT_PUBLIC_MIDTRANS_CLIENT_KEY=your-client-key
+   MIDTRANS_SERVER_KEY=your-server-key
+
+   # --- EMAIL CONFIGURATION (Google SMTP) ---
+   # Opsional, untuk mengirim invoice ke email customer
+   EMAIL_HOST=smtp.gmail.com
+   EMAIL_PORT=587
+   EMAIL_USER=your-email@gmail.com
+   # Gunakan App Password dari Google Account Security, bukan password login biasa
+   EMAIL_PASS=your-app-password
+   EMAIL_FROM="GasOutdoor <noreply@gasoutdoor.com>"
+
+C. SETUP DATABASE (SUPABASE)
+----------------------------
+1. Login ke dashboard Supabase (https://supabase.com).
+2. Buat project baru.
+3. Masuk ke menu "SQL Editor" (icon terminal di kiri).
+4. Klik "New Query".
+5. Buka file `supabase/schema.sql` yang ada di folder project ini.
+6. Copy SEMUA isi text dari file `schema.sql` tersebut.
+7. Paste ke kolom query di SQL Editor Supabase.
+8. Klik tombol "Run" (kanan bawah) untuk mengeksekusi.
+   - Ini akan membuat tabel-tabel seperti products, bookings, dll.
+
+D. MENJALANKAN APLIKASI
+-----------------------
+1. Mode Development (Untuk coding/edit):
+   Jalankan perintah:
+   
+   npm run dev
+
+   Lalu buka browser di: http://localhost:3000
+
+2. Mode Production (Untuk penggunaan nyata):
+   Pertama, build dulu aplikasinya:
+   
+   npm run build
+
+   Setelah sukses, jalankan:
+   
+   npm start
+
+================================================================================
+3. CATATAN PENTING
+================================================================================
+- Fitur Upload Image mungkin memerlukan konfigurasi Storage Bucket di Supabase
+  bernama "products" (sesuai kode upload di aplikasi, jika ada).
+  Pastikan membuat bucket "products" di menu Storage Supabase dan set permission menjadi Public.
+- Pembayaran Midtrans membutuhkan Setup URL Notification di dashboard Midtrans
+  agar update status pembayaran otomatis masuk ke sistem.
+  URL notifikasi biasanya: https://domain-anda.com/api/payment/notification

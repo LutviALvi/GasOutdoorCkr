@@ -6,6 +6,16 @@ import { useAuthStore } from "@/lib/auth-store"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Edit2, Save, X, Plus, Trash2, Loader2 } from "lucide-react"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 
 interface AdminUser {
   id: string
@@ -25,6 +35,10 @@ export default function UsersPage() {
   const [newUser, setNewUser] = useState({ username: "", password: "" })
   const [saving, setSaving] = useState(false)
   const [isHydrated, setIsHydrated] = useState(false)
+
+  // Delete State
+  const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   useEffect(() => {
     setIsHydrated(true)
@@ -126,13 +140,15 @@ export default function UsersPage() {
   }
 
   // Hapus user admin
-  const handleDeleteUser = async (id: string) => {
-    if (!confirm("Apakah Anda yakin ingin menghapus user ini?")) return
+  const handleDeleteUser = async () => {
+    if (!deleteId) return
+    setIsDeleting(true)
 
     try {
-      const res = await fetch(`/api/admin/users/${id}`, { method: "DELETE" })
+      const res = await fetch(`/api/admin/users/${deleteId}`, { method: "DELETE" })
       if (res.ok) {
         await fetchUsers()
+        setDeleteId(null)
       } else {
         const data = await res.json()
         alert(data.error || "Gagal menghapus user")
@@ -140,6 +156,8 @@ export default function UsersPage() {
     } catch (error) {
       console.error("Error deleting user:", error)
       alert("Gagal menghapus user")
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -270,7 +288,7 @@ export default function UsersPage() {
                             <Edit2 className="h-4 w-4" />
                           </Button>
                           <Button
-                            onClick={() => handleDeleteUser(user.id)}
+                            onClick={() => setDeleteId(user.id)}
                             size="sm"
                             variant="destructive"
                             className="text-white"
@@ -287,6 +305,37 @@ export default function UsersPage() {
           </table>
         </div>
       </div>
+
+      <AlertDialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
+        <AlertDialogContent className="max-w-[400px] text-center">
+            <AlertDialogHeader className="flex flex-col items-center">
+                <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mb-4">
+                  <Trash2 className="h-6 w-6 text-red-600" />
+                </div>
+                <AlertDialogTitle className="text-xl">Hapus User Admin?</AlertDialogTitle>
+                <AlertDialogDescription className="text-center">
+                    Apakah Anda yakin ingin menghapus user <br/><strong>{users.find(u => u.id === deleteId)?.username}</strong>?
+                    <br/>
+                    Tindakan ini tidak dapat dibatalkan.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="sm:justify-center gap-2 mt-4">
+                <AlertDialogCancel disabled={isDeleting} className="w-full sm:w-auto border-muted-foreground/30 text-muted-foreground hover:bg-muted/50 hover:text-foreground">
+                    Batal
+                </AlertDialogCancel>
+                <AlertDialogAction 
+                    onClick={(e) => {
+                        e.preventDefault()
+                        handleDeleteUser()
+                    }}
+                    className="bg-red-600 hover:bg-red-700 w-full sm:w-auto shadow-sm"
+                    disabled={isDeleting}
+                >
+                    {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Ya, Hapus"}
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   )
 }

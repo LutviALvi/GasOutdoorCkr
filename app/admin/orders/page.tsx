@@ -543,25 +543,31 @@ export default function AdminOrdersPage() {
         </CardContent>
       </Card>
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Hapus Pesanan?</AlertDialogTitle>
-            <AlertDialogDescription>
+        <AlertDialogContent className="max-w-[400px] text-center">
+          <AlertDialogHeader className="flex flex-col items-center">
+            <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mb-4">
+              <Trash2 className="h-6 w-6 text-red-600" />
+            </div>
+            <AlertDialogTitle className="text-xl">Hapus Pesanan?</AlertDialogTitle>
+            <AlertDialogDescription className="text-center">
               Apakah Anda yakin ingin menghapus pesanan ini? 
+              <br/>
               Tindakan ini tidak dapat dibatalkan dan akan menghapus data terkait dari histori.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Batal</AlertDialogCancel>
+          <AlertDialogFooter className="sm:justify-center gap-2 mt-4">
+            <AlertDialogCancel disabled={deleting} className="w-full sm:w-auto border-muted-foreground/30 text-muted-foreground hover:bg-muted/50 hover:text-foreground">
+              Batal
+            </AlertDialogCancel>
             <AlertDialogAction 
                 onClick={(e) => {
                     e.preventDefault()
                     handleDelete()
                 }}
-                className="bg-red-600 hover:bg-red-700"
+                className="bg-red-600 hover:bg-red-700 w-full sm:w-auto shadow-sm"
                 disabled={deleting}
             >
-              {deleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Hapus"}
+              {deleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Ya, Hapus"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

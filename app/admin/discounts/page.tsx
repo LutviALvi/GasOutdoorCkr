@@ -10,6 +10,16 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { 
+  AlertDialog, 
+  AlertDialogAction, 
+  AlertDialogCancel, 
+  AlertDialogContent, 
+  AlertDialogDescription, 
+  AlertDialogFooter, 
+  AlertDialogHeader, 
+  AlertDialogTitle 
+} from "@/components/ui/alert-dialog"
 import { Plus, Pencil, Trash2, Ticket, Search, Percent, Calendar, Loader2 } from "lucide-react"
 
 // Interface untuk Kode Diskon
@@ -35,6 +45,10 @@ export default function DiscountsPage() {
   const [searchTerm, setSearchTerm] = useState("")
   const [isAddOpen, setIsAddOpen] = useState(false)
   const [editingDiscount, setEditingDiscount] = useState<DiscountCode | null>(null)
+
+  // Delete State
+  const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   // Form states
   const [formCode, setFormCode] = useState("")
@@ -94,8 +108,8 @@ export default function DiscountsPage() {
     setFormPercentage(discount.percentage.toString())
     setFormDescription(discount.description || "")
     setFormMaxUses(discount.max_uses?.toString() || "")
-    setFormValidFrom(discount.valid_from?.split("T")[0] || "")
-    setFormValidTo(discount.valid_to?.split("T")[0] || "")
+    setFormValidFrom(discount.valid_from ? discount.valid_from.split("T")[0] : "")
+    setFormValidTo(discount.valid_to ? discount.valid_to.split("T")[0] : "")
     setFormIsActive(discount.is_active)
   }
 
@@ -178,19 +192,23 @@ export default function DiscountsPage() {
     }
   }
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Apakah Anda yakin ingin menghapus kode diskon ini?")) return
+  const handleDelete = async () => {
+    if (!deleteId) return
+    setIsDeleting(true)
 
     try {
-      const res = await fetch(`/api/discounts/${id}`, { method: "DELETE" })
+      const res = await fetch(`/api/discounts/${deleteId}`, { method: "DELETE" })
       if (res.ok) {
         await fetchDiscounts()
+        setDeleteId(null)
       } else {
         alert("Gagal menghapus kode diskon")
       }
     } catch (error) {
       console.error("Error deleting discount:", error)
       alert("Gagal menghapus kode diskon")
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -225,7 +243,7 @@ export default function DiscountsPage() {
               Tambah Kode Diskon
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-md">
+          <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Tambah Kode Diskon Baru</DialogTitle>
             </DialogHeader>
@@ -385,6 +403,11 @@ export default function DiscountsPage() {
                         Digunakan: {discount.used_count}
                         {discount.max_uses ? `/${discount.max_uses}` : ""}
                       </span>
+                      {discount.valid_from && discount.valid_to && (
+                        <span>
+                           Periode: {new Date(discount.valid_from).toLocaleDateString()} - {new Date(discount.valid_to).toLocaleDateString()}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -397,7 +420,7 @@ export default function DiscountsPage() {
                           <Pencil className="h-4 w-4" />
                         </Button>
                       </DialogTrigger>
-                      <DialogContent className="max-w-md">
+                      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
                         <DialogHeader>
                           <DialogTitle>Edit Kode Diskon</DialogTitle>
                         </DialogHeader>
@@ -424,6 +447,25 @@ export default function DiscountsPage() {
                               onChange={(e) => setFormDescription(e.target.value)}
                             />
                           </div>
+                          <div className="space-y-2">
+                            <Label>Maksimal Penggunaan</Label>
+                            <Input
+                                type="number"
+                                placeholder="100"
+                                value={formMaxUses}
+                                onChange={(e) => setFormMaxUses(e.target.value)}
+                            />
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label>Berlaku Dari</Label>
+                                <Input type="date" value={formValidFrom} onChange={(e) => setFormValidFrom(e.target.value)} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Berlaku Sampai</Label>
+                                <Input type="date" value={formValidTo} onChange={(e) => setFormValidTo(e.target.value)} />
+                            </div>
+                          </div>
                           <div className="flex items-center justify-between">
                             <Label>Status Aktif</Label>
                             <Switch checked={formIsActive} onCheckedChange={setFormIsActive} />
@@ -441,7 +483,7 @@ export default function DiscountsPage() {
                     <Button
                       variant="destructive"
                       size="sm"
-                      onClick={() => handleDelete(discount.id)}
+                      onClick={() => setDeleteId(discount.id)}
                       className="text-white"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -453,6 +495,38 @@ export default function DiscountsPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Delete Confirmation Alert Dialog */}
+      <AlertDialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
+        <AlertDialogContent className="max-w-[400px] text-center">
+            <AlertDialogHeader className="flex flex-col items-center">
+                <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mb-4">
+                  <Trash2 className="h-6 w-6 text-red-600" />
+                </div>
+                <AlertDialogTitle className="text-xl">Hapus Kode Diskon?</AlertDialogTitle>
+                <AlertDialogDescription className="text-center">
+                    Apakah Anda yakin ingin menghapus kode diskon ini? 
+                    <br/>
+                    Tindakan ini tidak dapat dibatalkan dan akan menghapus data secara permanen.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="sm:justify-center gap-2 mt-4">
+                <AlertDialogCancel disabled={isDeleting} className="w-full sm:w-auto border-muted-foreground/30 text-muted-foreground hover:bg-muted/50 hover:text-foreground">
+                    Batal
+                </AlertDialogCancel>
+                <AlertDialogAction 
+                    onClick={(e) => {
+                        e.preventDefault()
+                        handleDelete()
+                    }}
+                    className="bg-red-600 hover:bg-red-700 w-full sm:w-auto shadow-sm"
+                    disabled={isDeleting}
+                >
+                    {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Ya, Hapus"}
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

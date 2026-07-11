@@ -56,7 +56,7 @@ export default function CartPage() {
 	// Hitung durasi sewa
 	const bookingDays = rentalPeriod?.from && rentalPeriod?.to ? getBookingDaysCount(rentalPeriod.from, rentalPeriod.to) : 0;
 	// Cek apakah ada barang yang melebihi stok tersedia
-	const hasStockIssues = items.some(it => {
+	const hasStockIssues = items.some((it) => {
 		const p = getProduct(it.productId);
 		return !p || it.quantity > p.stock;
 	});
@@ -70,7 +70,7 @@ export default function CartPage() {
 		const subtotal = pricePerTrip * it.quantity;
 		// Tandai jika stok tidak cukup (Overbooked)
 		const isOutOfStock = it.quantity > stock;
-		
+
 		return { ...it, name, image, pricePerTrip, stock, subtotal, isOutOfStock };
 	});
 
@@ -124,12 +124,12 @@ export default function CartPage() {
 									<div className="relative w-24 h-24 sm:w-28 sm:h-20 flex-shrink-0 rounded-md overflow-hidden border">
 										<Image src={li.image || '/placeholder.svg'} alt={li.name} fill className="object-cover" />
 									</div>
-									
+
 									{/* Product Details & Quantity */}
 									<div className="flex-1 grid gap-1">
 										<div className="font-semibold">{li.name}</div>
 										<div className="text-sm text-muted-foreground">Rp{li.pricePerTrip.toLocaleString('id-ID')} / trip</div>
-										
+
 										{/* Quantity Control: Update quantity with validation */}
 										<div className="flex items-center gap-2 mt-2">
 											<span className="text-sm">Qty:</span>
@@ -144,8 +144,8 @@ export default function CartPage() {
 													if (val === '') {
 														// Izinkan sementara agar user bisa menghapus angka
 														// @ts-ignore - kita hack dikit biar UI update, nanti onBlur atau logic lain bisa handle
-														setQuantity(li.productId, 0); 
-														return; 
+														setQuantity(li.productId, 0);
+														return;
 													}
 													const numVal = parseInt(val, 10);
 													if (!isNaN(numVal)) {
@@ -172,6 +172,13 @@ export default function CartPage() {
 						<div className="flex justify-between">
 							<Button variant="outline" onClick={() => clear()}>
 								Kosongkan
+							</Button>
+							<Button
+								className="text-white bg-gradient-to-r from-brand-teal to-brand-orange hover:from-brand-teal/90 hover:to-brand-orange/90"
+								variant="outline"
+								oneLine
+								onClick={() => (window.location.href = '/products')}>
+								Tambah Produk Lagi
 							</Button>
 						</div>
 					) : null}

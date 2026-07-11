@@ -66,14 +66,22 @@ export async function POST(request: NextRequest) {
     if (body.discountCode) {
       const { data: discount } = await supabaseAdmin
         .from('discount_codes')
-        .select('id, used_count')
+        .select('id, used_count, max_uses')
         .eq('code', body.discountCode)
         .single()
       
       if (discount) {
+        const newUsedCount = (discount.used_count || 0) + 1
+        let updates: any = { used_count: newUsedCount }
+
+        // Cek apakah sudah mencapai batas penggunaan
+        if (discount.max_uses && newUsedCount >= discount.max_uses) {
+            updates.is_active = false
+        }
+
         await supabaseAdmin
           .from('discount_codes')
-          .update({ used_count: (discount.used_count || 0) + 1 })
+          .update(updates)
           .eq('id', discount.id)
       }
     }

@@ -193,21 +193,25 @@ export default function AdminCategoriesPage() {
                              )}
                           </Button>
                         </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Hapus Kategori?</AlertDialogTitle>
-                            <AlertDialogDescription>
+                        <AlertDialogContent className="max-w-[400px] text-center">
+                          <AlertDialogHeader className="flex flex-col items-center">
+                            <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mb-4">
+                              <Trash2 className="h-6 w-6 text-red-600" />
+                            </div>
+                            <AlertDialogTitle className="text-xl">Hapus Kategori?</AlertDialogTitle>
+                            <AlertDialogDescription className="text-center">
                               Apakah Anda yakin ingin menghapus kategori <strong>{category.name}</strong>?
+                              <br/>
                               Tindakan ini tidak dapat dibatalkan. Produk dengan kategori ini mungkin perlu diperbarui.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
-                          <AlertDialogFooter>
-                              <AlertDialogCancel>Batal</AlertDialogCancel>
+                          <AlertDialogFooter className="sm:justify-center gap-2 mt-4">
+                              <AlertDialogCancel className="w-full sm:w-auto border-muted-foreground/30">Batal</AlertDialogCancel>
                               <AlertDialogAction 
                                 onClick={() => handleDeleteCategory(category.id)}
-                                className="bg-red-600 hover:bg-red-700"
+                                className="bg-red-600 hover:bg-red-700 w-full sm:w-auto"
                               >
-                                Hapus
+                                Ya, Hapus
                               </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
