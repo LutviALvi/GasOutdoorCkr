@@ -74,9 +74,9 @@ function ReviewCard({ review }: { review: (typeof reviews)[0] }) {
 	return (
 		<div className="flex-shrink-0 w-80 bg-white rounded-2xl p-6 shadow-lg border border-gray-100 mx-3">
 			<div className="flex items-center gap-3 mb-4">
-				<div className="relative h-12 w-12 rounded-full overflow-hidden">
+				{/* <div className="relative h-12 w-12 rounded-full overflow-hidden">
 					<Image src={review.avatar || '/placeholder.svg'} alt={review.name} fill className="object-cover" />
-				</div>
+				</div> */}
 				<div>
 					<h4 className="font-semibold text-gray-900">{review.name}</h4>
 					<p className="text-xs text-gray-500">{review.date}</p>

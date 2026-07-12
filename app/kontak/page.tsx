@@ -139,7 +139,7 @@ export default function KontakPage() {
 								width="100%"
 								height="100%"
 								frameBorder="0"
-								src="https://maps.app.goo.gl/Ks4LMW6oJmjBQbR9A"
+								src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.9419862476936!2d107.14715!3d-6.2674!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e698d5e7c9c9c9d%3A0x1234567890abcdef!2sCikarang%2C%20Bekasi!5e0!3m2!1sid!2sid!4v1234567890"
 								allowFullScreen
 								loading="lazy"
 								referrerPolicy="no-referrer-when-downgrade"
