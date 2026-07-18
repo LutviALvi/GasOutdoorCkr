@@ -166,8 +166,8 @@ export default function CaraSewePage() {
 				<div className="mx-auto max-w-7xl px-4 text-center">
 					<h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">Siap untuk Adventure?</h2>
 					<p className="text-muted-foreground mb-6">Mulai sewa perlengkapan outdoor berkualitas hari ini</p>
-					<Button asChild size="lg" className="bg-primary hover:bg-primary/90">
-						<Link href="/cek-booking">Mulai Sewa Sekarang</Link>
+					<Button asChild size="lg" className="bg-gradient-to-r from-brand-teal to-brand-orange hover:from-brand-teal/90 hover:to-brand-orange/90 text-white">
+						<Link href="/products">Mulai Sewa Sekarang</Link>
 					</Button>
 				</div>
 			</section>
