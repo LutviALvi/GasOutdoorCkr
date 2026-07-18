@@ -37,15 +37,23 @@ export default function ProductsPage() {
 				const res = await fetch(url);
 				if (res.ok) {
 					const data = await res.json();
-					// Transform API response to match Product type interface
-					const transformed = data.map((p: any) => ({
-						...p,
-						pricePerDay: p.price_per_day,
-						pricePerTrip: p.price_per_trip,
-						// Jika user belum memilih tanggal, gunakan stok dummy (50) agar terlihat banyak
-						// Jika sudah memilih tanggal, gunakan stok asli dari database
-						stock: (rentalPeriod?.from && rentalPeriod?.to) ? p.stock : 50,
-					}));
+					// Transform API response ke format Product, terapkan stok dummy jika tanggal belum dipilih
+				const dateSelected = rentalPeriod?.from && rentalPeriod?.to;
+				const transformed = data.map((p: any) => ({
+					...p,
+					pricePerDay: p.price_per_day,
+					pricePerTrip: p.price_per_trip,
+					// Jika tanggal belum dipilih, gunakan stok dummy 50 agar tidak terlihat habis
+					// Jika sudah dipilih, gunakan stok real dari database (setelah diperhitungkan booking)
+					stock: dateSelected ? p.stock : 50,
+					// Terapkan juga dummy stock ke setiap ukuran agar konsisten
+					sizes: Array.isArray(p.sizes) && p.sizes.length > 0
+						? p.sizes.map((sv: { size: string; stock: number }) => ({
+								...sv,
+								stock: dateSelected ? sv.stock : 50, // dummy 50 jika belum pilih tanggal
+							}))
+						: p.sizes,
+				}));
 					setProducts(transformed);
 				}
 			} catch (error) {

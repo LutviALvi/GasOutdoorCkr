@@ -250,10 +250,10 @@ export default function CustomersPage() {
 							<h4 className="font-semibold mb-3">Riwayat Transaksi</h4>
 							<div className="space-y-3">
 								{selectedCustomer.bookings.map((booking: any) => (
-									<div key={booking.id} className="border rounded-lg p-3">
+									<div key={booking.order_number} className="border rounded-lg p-3">
 										<div className="flex justify-between items-start mb-2">
 											<div>
-												<p className="font-medium">#{booking.id.slice(-6)}</p>
+												<p className="font-medium">#{booking.order_number}</p>
 												<p className="text-sm text-muted-foreground">
 													{format(new Date(booking.start_date), 'd MMM', { locale: localeID })} - {format(new Date(booking.end_date), 'd MMM yyyy', { locale: localeID })}
 												</p>
@@ -271,7 +271,8 @@ export default function CustomersPage() {
 										<div className="text-sm text-muted-foreground">
 											{booking.booking_items?.map((item: any) => (
 												<span key={item.id} className="mr-2">
-													{item.products?.name || 'Product'} x{item.quantity}
+													- {item.products?.name || 'Product'} x{item.quantity}
+													<br />
 												</span>
 											))}
 										</div>

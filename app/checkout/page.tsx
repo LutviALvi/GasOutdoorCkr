@@ -66,12 +66,15 @@ export default function CheckoutPage() {
 		return 0;
 	}, [cart.rentalPeriod]);
 
+	// Buat list item dengan data produk dari API dan sertakan ukuran yang dipilih
 	const lines = cart.items.map((it) => {
 		const p = getProduct(it.productId);
 		const pricePerTrip = p?.pricePerTrip ?? p?.price_per_trip ?? 0;
 		const name = p?.name ?? 'Produk';
 		const subtotal = pricePerTrip * it.quantity;
-		return { ...it, name, pricePerTrip, subtotal };
+		// Sertakan ukuran yang dipilih agar tampil di ringkasan & pesan WA
+		const selectedSize = it.selectedSize;
+		return { ...it, name, pricePerTrip, subtotal, selectedSize };
 	});
 
 	const subtotal = lines.reduce((a, l) => a + l.subtotal, 0);
@@ -134,6 +137,8 @@ export default function CheckoutPage() {
 				productName: l.name,
 				quantity: l.quantity,
 				pricePerTrip: l.pricePerTrip,
+				// Sertakan ukuran yang dipilih (undefined jika produk tidak berukuran)
+				selectedSize: l.selectedSize,
 			})),
 			rentalPeriod: {
 				from: cart.rentalPeriod?.from,
@@ -227,9 +232,16 @@ export default function CheckoutPage() {
 					</div>
 					<ul className="grid gap-2">
 						{lines.map((l) => (
-							<li key={l.productId} className="flex justify-between text-sm">
-								<span className="line-clamp-1">
+							// Gunakan kombinasi productId + ukuran sebagai key agar unik per varian
+							<li key={`${l.productId}-${l.selectedSize ?? ''}`} className="flex justify-between text-sm">
+								<span className="line-clamp-2">
 									{l.name} x{l.quantity}
+									{/* Tampilkan ukuran jika produk memiliki pilihan ukuran */}
+									{l.selectedSize && (
+										<span className="block text-xs text-muted-foreground">
+											Ukuran: {l.selectedSize}
+										</span>
+									)}
 								</span>
 								<span>Rp{l.subtotal.toLocaleString('id-ID')}</span>
 							</li>

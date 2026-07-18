@@ -7,14 +7,15 @@ import type { DateRange } from "react-day-picker"
 type CartItem = {
   productId: string
   quantity: number
+  selectedSize?: string // Ukuran yang dipilih customer (opsional)
 }
 
 type CartState = {
   items: CartItem[] // Daftar barang di keranjang
   rentalPeriod?: DateRange // Tanggal sewa yang dipilih
-  addItem: (productId: string, qty?: number) => void // Fungsi tambah barang
-  removeItem: (productId: string) => void // Fungsi hapus barang
-  setQuantity: (productId: string, quantity: number) => void // Fungsi ubah jumlah barang
+  addItem: (productId: string, qty?: number, size?: string) => void // Fungsi tambah barang
+  removeItem: (productId: string, size?: string) => void // Fungsi hapus barang
+  setQuantity: (productId: string, quantity: number, size?: string) => void // Fungsi ubah jumlah barang
   setRentalPeriod: (range: DateRange | undefined) => void // Fungsi atur tanggal sewa
   clear: () => void // Fungsi kosongkan keranjang
 }
@@ -24,26 +25,33 @@ export const useCartStore = create<CartState>()(
     (set) => ({
       items: [],
       rentalPeriod: undefined,
-      addItem: (productId, qty = 1) =>
+      addItem: (productId, qty = 1, size?: string) =>
         set((state) => {
-          // Cari apakah barang sudah ada di keranjang
-          const idx = state.items.findIndex((i) => i.productId === productId)
+          // Cari apakah barang dengan produk dan ukuran yang sama sudah ada di keranjang
+          const idx = state.items.findIndex(
+            (i) => i.productId === productId && i.selectedSize === size
+          )
           if (idx >= 0) {
             // Jika ada, tambahkan jumlahnya saja
             const items = [...state.items]
             items[idx] = { ...items[idx], quantity: items[idx].quantity + qty }
             return { items }
           }
-          // Jika belum ada, masukkan sebagai item baru
-          return { items: [...state.items, { productId, quantity: qty }] }
+          // Jika belum ada, masukkan sebagai item baru (dengan ukuran jika ada)
+          return { items: [...state.items, { productId, quantity: qty, selectedSize: size }] }
         }),
-      removeItem: (productId) =>
+      removeItem: (productId, size?: string) =>
         set((state) => ({
-          items: state.items.filter((i) => i.productId !== productId),
+          // Hapus item berdasarkan productId dan size (jika ada)
+          items: state.items.filter(
+            (i) => !(i.productId === productId && i.selectedSize === size)
+          ),
         })),
-      setQuantity: (productId, quantity) =>
+      setQuantity: (productId, quantity, size?: string) =>
         set((state) => ({
-          items: state.items.map((i) => (i.productId === productId ? { ...i, quantity } : i)),
+          items: state.items.map((i) =>
+            i.productId === productId && i.selectedSize === size ? { ...i, quantity } : i
+          ),
         })),
       setRentalPeriod: (range) => set({ rentalPeriod: range }),
       clear: () => set({ items: [], rentalPeriod: undefined }),

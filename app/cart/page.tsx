@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import SiteHeader from '@/components/site-header';
 import SiteFooter from '@/components/site-footer';
@@ -51,27 +51,44 @@ export default function CartPage() {
 		fetchProducts();
 	}, [rentalPeriod]);
 
+	// Fungsi helper untuk mencari data produk berdasarkan ID
 	const getProduct = (productId: string) => products.find((p) => p.id === productId);
 
-	// Hitung durasi sewa
+	// Hitung durasi sewa dalam hari
 	const bookingDays = rentalPeriod?.from && rentalPeriod?.to ? getBookingDaysCount(rentalPeriod.from, rentalPeriod.to) : 0;
-	// Cek apakah ada barang yang melebihi stok tersedia
+
+	// Cek apakah ada item yang stoknya melebihi yang tersedia (per ukuran untuk produk ber-ukuran)
 	const hasStockIssues = items.some((it) => {
 		const p = getProduct(it.productId);
-		return !p || it.quantity > p.stock;
+		if (!p) return true;
+		// Kalau ada ukuran, cek stok ukuran tersebut; kalau tidak, cek stok total
+		const sizeData = it.selectedSize && Array.isArray(p.sizes)
+			? (p.sizes as Array<{ size: string; stock: number }>).find(sv => sv.size === it.selectedSize)
+			: null;
+		const maxStock = sizeData ? sizeData.stock : p.stock;
+		return it.quantity > maxStock;
 	});
 
+	// Buat daftar item keranjang dengan data tambahan dari API produk
 	const lineItems = items.map((it) => {
 		const p = getProduct(it.productId);
 		const pricePerTrip = p?.pricePerTrip ?? p?.price_per_trip ?? 0;
 		const name = p?.name ?? 'Produk';
 		const image = p?.image ?? '/placeholder.svg';
-		const stock = p?.stock ?? 0;
-		const subtotal = pricePerTrip * it.quantity;
-		// Tandai jika stok tidak cukup (Overbooked)
-		const isOutOfStock = it.quantity > stock;
 
-		return { ...it, name, image, pricePerTrip, stock, subtotal, isOutOfStock };
+		// Jika produk ber-ukuran, gunakan stok per ukuran sebagai batas maksimum
+		// Jika produk tanpa ukuran, gunakan stok total produk
+		const sizeData = it.selectedSize && Array.isArray(p?.sizes)
+			? (p.sizes as Array<{ size: string; stock: number }>).find(sv => sv.size === it.selectedSize)
+			: null;
+		const stock = sizeData ? sizeData.stock : (p?.stock ?? 0);
+
+		const subtotal = pricePerTrip * it.quantity;
+		// Tandai jika stok tidak cukup (melebihi stok ukuran/produk)
+		const isOutOfStock = it.quantity > stock;
+		const selectedSize = it.selectedSize;
+
+		return { ...it, name, image, pricePerTrip, stock, subtotal, isOutOfStock, selectedSize };
 	});
 
 	const total = lineItems.reduce((acc, li) => acc + li.subtotal, 0);
@@ -118,16 +135,22 @@ export default function CartPage() {
 					) : (
 						<ul className="grid gap-4">
 							{lineItems.map((li) => (
-								// Cart Item Component: Displays product details, price, and quantity controls
-								<li key={li.productId} className="flex flex-col sm:flex-row gap-4 border rounded-lg p-3">
+								// Gunakan kombinasi productId + ukuran sebagai key agar unik per varian
+								<li key={`${li.productId}-${li.selectedSize ?? ''}`} className="flex flex-col sm:flex-row gap-4 border rounded-lg p-3">
 									{/* Product Image */}
 									<div className="relative w-24 h-24 sm:w-28 sm:h-20 flex-shrink-0 rounded-md overflow-hidden border">
 										<Image src={li.image || '/placeholder.svg'} alt={li.name} fill className="object-cover" />
 									</div>
 
-									{/* Product Details & Quantity */}
+									{/* Detail produk & kontrol kuantitas */}
 									<div className="flex-1 grid gap-1">
 										<div className="font-semibold">{li.name}</div>
+										{/* Tampilkan ukuran jika produk memiliki pilihan ukuran */}
+										{li.selectedSize && (
+											<div className="text-xs text-muted-foreground">
+												Ukuran: <span className="font-medium text-foreground">{li.selectedSize}</span>
+											</div>
+										)}
 										<div className="text-sm text-muted-foreground">Rp{li.pricePerTrip.toLocaleString('id-ID')} / trip</div>
 
 										{/* Quantity Control: Update quantity with validation */}
@@ -144,16 +167,18 @@ export default function CartPage() {
 													if (val === '') {
 														// Izinkan sementara agar user bisa menghapus angka
 														// @ts-ignore - kita hack dikit biar UI update, nanti onBlur atau logic lain bisa handle
-														setQuantity(li.productId, 0);
+														setQuantity(li.productId, 0, li.selectedSize);
 														return;
 													}
 													const numVal = parseInt(val, 10);
 													if (!isNaN(numVal)) {
-														setQuantity(li.productId, Math.min(Math.max(1, numVal), li.stock));
+														// Batasi kuantitas maksimum sesuai stok tersedia
+														setQuantity(li.productId, Math.min(Math.max(1, numVal), li.stock), li.selectedSize);
 													}
 												}}
 											/>
-											<Button size="icon" variant="ghost" className="ml-auto sm:ml-4" onClick={() => removeItem(li.productId)} aria-label={`Hapus ${li.name}`}>
+											{/* Tombol hapus item dari keranjang, sertakan size agar menghapus varian yang tepat */}
+											<Button size="icon" variant="ghost" className="ml-auto sm:ml-4" onClick={() => removeItem(li.productId, li.selectedSize)} aria-label={`Hapus ${li.name}`}>
 												<Trash2 className="h-4 w-4" />
 											</Button>
 										</div>
@@ -176,8 +201,7 @@ export default function CartPage() {
 							<Button
 								className="text-white bg-gradient-to-r from-brand-teal to-brand-orange hover:from-brand-teal/90 hover:to-brand-orange/90"
 								variant="outline"
-								oneLine
-								onClick={() => (window.location.href = '/products')}>
+									onClick={() => (window.location.href = '/products')}>
 								Tambah Produk Lagi
 							</Button>
 						</div>
@@ -208,3 +232,4 @@ export default function CartPage() {
 		</main>
 	);
 }
+

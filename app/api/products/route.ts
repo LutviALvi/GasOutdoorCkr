@@ -22,15 +22,19 @@ export async function GET(request: NextRequest) {
       .select("product_id, rating")
 
     // 3. Hitung ketersediaan stok (Availability) jika tanggal dipilih
+    // Struktur untuk menyimpan jumlah terbooking per produk (keseluruhan)
     let bookedQuantities: Record<string, number> = {}
+    // Struktur untuk menyimpan jumlah terbooking per produk per ukuran
+    // Format: { "productId:size": quantity }
+    let bookedBySize: Record<string, number> = {}
     
     if (startDate && endDate) {
-        // Cari booking lain yang tanggalnya bertabrakan (overlap)
+        // Cari booking yang tanggalnya bertabrakan (overlap) dengan rentang yang diminta
         const { data: bookings } = await supabaseAdmin
             .from('bookings')
             .select('id')
-            // Status yang 'memakan' stok: pending (belum bayar tapi sudah book), confirmed, active
-            // Kita keluarkan 'cancelled' dan 'completed' (asumsi completed = barang sudah kembali)
+            // Status yang 'memakan' stok: pending, confirmed, active
+            // Kita keluarkan 'cancelled' dan 'completed' (barang sudah kembali)
             .in('booking_status', ['pending', 'confirmed', 'active']) 
             .lte('start_date', endDate)
             .gte('end_date', startDate)
@@ -38,38 +42,83 @@ export async function GET(request: NextRequest) {
         if (bookings && bookings.length > 0) {
             const bookingIds = bookings.map(b => b.id)
             
+            // Ambil item booking beserta selected_size untuk tracking stok per ukuran
             const { data: items } = await supabaseAdmin
                 .from('booking_items')
-                .select('product_id, quantity')
+                .select('product_id, quantity, selected_size')
                 .in('booking_id', bookingIds)
             
             if (items) {
                 items.forEach(item => {
+                    // Akumulasi jumlah terbooking per produk (keseluruhan)
                     bookedQuantities[item.product_id] = (bookedQuantities[item.product_id] || 0) + item.quantity
+                    // Akumulasi jumlah terbooking per produk per ukuran
+                    if (item.selected_size) {
+                        const key = `${item.product_id}:${item.selected_size}`
+                        bookedBySize[key] = (bookedBySize[key] || 0) + item.quantity
+                    }
                 })
             }
         }
     }
 
-    // 4. Transform and Merge
+    // 4. Transform: gabungkan data rating, stok, dan ukuran per produk
     const productsWithData = products?.map((product) => {
-      // Ratings
+      // Hitung rata-rata rating dari review yang ada
       const productReviews = reviews?.filter((r) => r.product_id === product.id) || []
       const avgRating =
         productReviews.length > 0
           ? productReviews.reduce((sum, r) => sum + r.rating, 0) / productReviews.length
           : 0
-      
-      // Stock
+
+      // Cek apakah produk memiliki pilihan ukuran (sizes)
+      const hasSizes = Array.isArray(product.sizes) && product.sizes.length > 0
+
+      // Hitung stok per ukuran, tambahkan info booking jika tanggal dipilih
+      const sizesWithStock = hasSizes
+        ? (product.sizes as Array<{ size: string; stock: number }>).map((sv) => {
+            // Jumlah unit ukuran ini yang sudah di-booking pada tanggal yang dipilih
+            const bookedForSize = startDate && endDate
+              ? (bookedBySize[`${product.id}:${sv.size}`] || 0)
+              : 0
+            // Stok tersedia untuk ukuran ini setelah dikurangi booking
+            const availableForSize = Math.max(0, sv.stock - bookedForSize)
+            return {
+              size: sv.size,
+              stock: startDate && endDate ? availableForSize : sv.stock, // stok tersedia / asli
+              bookedStock: bookedForSize,    // jumlah terbooking (untuk stock-summary)
+              originalStock: sv.stock,       // stok asli dari DB (untuk stock-summary)
+            }
+          })
+        : null
+
+      // Hitung stok total produk:
+      // - Produk ber-ukuran: total stok = jumlah stok semua ukuran (asli dari DB)
+      // - Produk tanpa ukuran: ambil langsung dari field stock
+      const totalStockFromSizes = hasSizes
+        ? (product.sizes as Array<{ size: string; stock: number }>).reduce(
+            (sum, sv) => sum + (sv.stock || 0),
+            0
+          )
+        : product.stock
+
+      // Hitung jumlah unit yang sudah di-booked pada rentang tanggal tersebut
       const booked = bookedQuantities[product.id] || 0
-      const availableStock = Math.max(0, product.stock - booked)
+
+      // Stok tersedia setelah dikurangi booking (tidak boleh negatif)
+      const availableStock = Math.max(0, totalStockFromSizes - booked)
+
+      // Gunakan stok tersedia jika tanggal dipilih, atau stok total jika tidak
+      const stockToUse = startDate && endDate ? availableStock : totalStockFromSizes
 
       return {
         ...product,
-        rating: Math.round(avgRating * 10) / 10,
+        rating: Math.round(avgRating * 10) / 10,  // Rating dibulatkan 1 desimal
         reviewCount: productReviews.length,
-        stock: startDate && endDate ? availableStock : product.stock, // Gunakan stok tersedia jika tanggal dipilih
-        originalStock: product.stock // Simpan stok asli untuk referensi
+        stock: stockToUse,                   // Stok yang ditampilkan ke frontend
+        originalStock: totalStockFromSizes,  // Stok asli total (untuk stock-summary)
+        // Kembalikan sizes dengan data stok per ukuran yang sudah dihitung
+        sizes: sizesWithStock ?? product.sizes,
       }
     })
 
@@ -95,6 +144,8 @@ export async function POST(request: NextRequest) {
         price_per_trip: body.pricePerTrip,
         stock: body.stock,
         image: body.image,
+        images: body.images || [],    // Array foto tambahan galeri
+        sizes: body.sizes || [],      // Array pilihan ukuran
         description: body.description,
       })
       .select()

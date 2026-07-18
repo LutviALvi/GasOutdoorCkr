@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: "Query parameter 'q' is required" }, { status: 400 })
     }
 
-    // Search by Order Number OR Phone Number
+    // Cari booking berdasarkan nomor order atau nomor telepon customer
     const { data: bookings, error } = await supabaseAdmin
       .from("bookings")
       .select(`
@@ -24,6 +24,7 @@ export async function GET(request: NextRequest) {
             )
         )
       `)
+      // Cari berdasarkan kode order (GAS-...) atau nomor WhatsApp customer
       .or(`order_number.eq.${query},customer_phone.eq.${query}`)
       .limit(5)
 

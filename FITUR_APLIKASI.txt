@@ -1,0 +1,427 @@
+# 📋 DOKUMENTASI FITUR APLIKASI — GasOutdoor CKR
+
+Dokumen ini menjelaskan seluruh fitur yang tersedia di website GasOutdoor,
+fungsinya, dan deskripsi cara kerjanya.
+
+Tanggal dibuat: 2026-07-18
+
+================================================================================
+                        BAGIAN 1 — FITUR UNTUK PELANGGAN
+================================================================================
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 1: KATALOG PRODUK
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /products
+File kode : app/products/page.tsx
+
+Deskripsi:
+  Menampilkan semua produk alat outdoor yang tersedia untuk disewa dalam
+  tampilan grid kartu. Setiap kartu menampilkan:
+  - Foto produk
+  - Nama produk
+  - Kategori
+  - Harga per trip
+  - Stok tersedia (realtime jika tanggal sudah dipilih)
+
+Fungsi Utama:
+  - Filter berdasarkan kategori (tab kategori dinamis)
+  - Pencarian produk berdasarkan nama
+  - Pilih tanggal sewa melalui DateRangePicker
+  - Stok produk dihitung realtime dari database — berkurang otomatis
+    jika sudah ada booking aktif di tanggal yang dipilih
+  - Untuk produk yang belum dipilih tanggalnya, stok tampil sebagai
+    dummy (50) agar tidak terkesan habis
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 2: DETAIL PRODUK
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /products/[slug]
+File kode : app/products/[slug]/page.tsx
+
+Deskripsi:
+  Halaman detail produk individu. Menampilkan informasi lengkap produk
+  beserta galeri foto, pilihan ukuran (jika ada), dan kontrol pemesanan.
+
+Fungsi Utama:
+  - Galeri foto multi-gambar dengan navigasi panah kiri/kanan
+  - Tombol pilihan ukuran (FITUR BARU):
+      * Ukuran dengan stok habis = dinonaktifkan + dicoret
+      * Stok per ukuran dihitung realtime jika tanggal sudah dipilih
+  - Input jumlah unit dengan batas maksimum berdasarkan:
+      * Stok nyata per ukuran (originalStock dari database)
+      * Dikurangi qty yang sudah ada di keranjang untuk size tersebut
+      * Sehingga tidak bisa memesan melebihi stok yang tersedia
+  - Tombol "Tambah ke Keranjang" yang memvalidasi:
+      * Tanggal sewa sudah dipilih
+      * Ukuran sudah dipilih (untuk produk ber-ukuran)
+      * Stok cukup (termasuk qty yang sudah di keranjang)
+  - Notifikasi toast untuk feedback aksi pengguna
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 3: KERANJANG BELANJA
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /cart
+File kode : app/cart/page.tsx, lib/cart-store.ts
+
+Deskripsi:
+  Halaman keranjang belanja yang menampilkan semua item yang telah dipilih
+  pelanggan beserta kontrol kuantitas dan ringkasan harga.
+
+Fungsi Utama:
+  - Tampil label ukuran per item (misal: "Ukuran: 40")
+  - Produk yang sama dengan ukuran berbeda = item terpisah di keranjang
+  - Input qty dibatasi sesuai stok per ukuran (bukan stok total produk)
+  - Tombol hapus item per varian (produk + ukuran)
+  - Update tanggal sewa dan stok akan otomatis dihitung ulang
+  - Data keranjang tersimpan di localStorage (tidak hilang saat refresh)
+  - Tombol "Kosongkan" untuk hapus semua item sekaligus
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 4: PILIH TANGGAL SEWA (DATE RANGE PICKER)
+────────────────────────────────────────────────────────────────────────────────
+Komponen : components/date-range-picker.tsx
+Library  : react-day-picker
+
+Deskripsi:
+  Komponen kalender interaktif untuk memilih tanggal mulai dan akhir sewa.
+
+Fungsi Utama:
+  - Hanya bisa memilih hari Jumat, Sabtu, atau Minggu sebagai tanggal mulai
+  - Durasi sewa otomatis 4 hari (Jumat-Senin atau Sabtu-Selasa, dst)
+  - Tanggal yang sudah lewat tidak bisa dipilih
+  - Setelah memilih tanggal, stok produk di seluruh halaman diperbarui
+    secara realtime berdasarkan booking yang sudah ada
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 5: CHECKOUT & FORMULIR DATA PEMESAN
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /checkout
+File kode : app/checkout/page.tsx
+
+Deskripsi:
+  Halaman pengisian data diri pemesan sebelum lanjut ke pembayaran.
+
+Fungsi Utama:
+  - Form: Nama, No. KTP/SIM, No. WhatsApp, Email, Alamat, Catatan
+  - Ringkasan pesanan di sidebar: item, ukuran, harga, tanggal, durasi
+  - Input kode diskon dengan validasi realtime ke database
+  - Data checkout disimpan sementara di sessionStorage untuk
+    dilanjutkan ke halaman pembayaran
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 6: PEMBAYARAN
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /payment
+File kode : app/payment/page.tsx, lib/booking.ts
+
+Deskripsi:
+  Halaman pilih metode pembayaran dan konfirmasi order.
+
+Fungsi Utama:
+  - Pilih metode: Transfer BCA atau QRIS
+  - Saat dikonfirmasi:
+      * Booking baru dibuat di database Supabase
+      * Ukuran yang dipesan (selected_size) disimpan per item booking
+        → ini yang membuat stok per ukuran berkurang secara realtime
+      * Notifikasi pesanan dikirim ke WhatsApp admin
+      * Keranjang dikosongkan otomatis
+  - Redirect ke halaman sukses setelah berhasil
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 7: HALAMAN SUKSES
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /success
+File kode : app/success/page.tsx
+
+Deskripsi:
+  Konfirmasi bahwa pesanan berhasil dibuat.
+
+Fungsi Utama:
+  - Menampilkan nomor order (contoh: GAS-0726-042)
+  - Link ke halaman cek status booking
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 8: CEK STATUS BOOKING
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /booking-status
+File kode : app/booking-status/page.tsx
+
+Deskripsi:
+  Pelanggan bisa mengecek status pesanan mereka menggunakan
+  nomor order atau nomor WhatsApp.
+
+Fungsi Utama:
+  - Cari booking berdasarkan nomor order ATAU nomor HP
+  - Tampilkan detail: status, tanggal, item yang dipesan (+ ukuran)
+  - Status booking: Pending → Confirmed → Active → Completed
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 9: HALAMAN CARA SEWA
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /cara-sewa
+File kode : app/cara-sewa/page.tsx
+
+Deskripsi:
+  Halaman statis yang menjelaskan langkah-langkah proses sewa
+  secara step-by-step kepada pelanggan.
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 10: HALAMAN KONTAK
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /kontak
+File kode : app/kontak/page.tsx
+
+Deskripsi:
+  Informasi kontak GasOutdoor (WhatsApp, lokasi, jam operasional).
+  Tombol chat langsung ke WhatsApp admin.
+
+================================================================================
+                        BAGIAN 2 — FITUR UNTUK ADMIN
+================================================================================
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 11: LOGIN ADMIN
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /admin/login
+File kode : app/admin/login/page.tsx, lib/auth-store.ts
+
+Deskripsi:
+  Autentikasi admin menggunakan username dan password.
+  Status login disimpan di Zustand store (localStorage).
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 12: DASHBOARD ADMIN
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /admin
+File kode : app/admin/page.tsx
+
+Deskripsi:
+  Halaman ringkasan aktivitas bisnis dengan statistik dan grafik.
+
+Fungsi Utama:
+  - Total booking hari ini, minggu ini, bulan ini
+  - Total pendapatan (dari booking dengan status confirmed/active/completed)
+  - Grafik tren booking (Recharts)
+  - Daftar pesanan terbaru
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 13: KELOLA PRODUK
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /admin/products
+File kode : app/admin/products/page.tsx
+             app/admin/products/add/page.tsx
+             app/admin/products/edit/[id]/page.tsx
+
+Deskripsi:
+  CRUD (tambah, lihat, edit, hapus) produk yang ditampilkan di katalog.
+
+Fungsi Utama (Tambah/Edit Produk):
+  - Input: nama, slug, kategori, harga/trip, deskripsi
+  - Upload foto utama dan foto galeri tambahan
+  - Stok total (untuk produk tanpa ukuran)
+  - Manajemen ukuran per produk (FITUR BARU):
+      * Tambah ukuran + jumlah stok per ukuran
+      * Ditampilkan dalam tabel: Ukuran | Stok | (Hapus)
+      * Disimpan sebagai JSONB di kolom "sizes" pada tabel products
+        Format: [{"size":"40","stock":10},{"size":"41","stock":8}]
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 14: KELOLA PESANAN (ORDERS)
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /admin/orders
+File kode : app/admin/orders/page.tsx
+
+Deskripsi:
+  Daftar semua booking pelanggan dengan opsi update status.
+
+Fungsi Utama:
+  - Tampilkan: nomor order, nama pelanggan, produk+ukuran, tanggal, total, status
+  - Update status: Pending → Confirmed → Active → Completed / Cancelled
+  - Filter berdasarkan status booking
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 15: SUMMARY STOK (STOCK SUMMARY)
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /admin/stock-summary
+File kode : app/admin/stock-summary/page.tsx
+
+Deskripsi:
+  Laporan ketersediaan stok barang berdasarkan rentang tanggal yang dipilih.
+  Membantu admin mengetahui barang mana yang sudah penuh dipesan di
+  tanggal tertentu.
+
+Fungsi Utama (FITUR BARU):
+  - Tabel flat per ukuran — produk ber-ukuran tampil sebagai baris
+    terpisah per ukuran:
+      Contoh: "Sepatu — Ukuran 40"  |  Total: 10  |  Terbooking: 3  |  Sisa: 7
+              "Sepatu — Ukuran 41"  |  Total: 8   |  Terbooking: 0  |  Sisa: 8
+  - Kolom: Nama/Ukuran | Kategori | Total Unit | Terbooking | Sisa | Harga/Trip | Status
+  - Status per baris: Tersedia / Menipis (≤2) / Habis (0)
+  - Kartu ringkasan: Total Inventaris, Sisa Tersedia, Terbooking, Fully Booked
+  - Alert otomatis untuk baris yang habis atau menipis
+  - Filter tanggal (mulai & akhir) dan pencarian produk/ukuran
+  - Data diperbarui realtime sesuai booking di database
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 16: KELOLA KODE DISKON
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /admin/discounts
+File kode : app/admin/discounts/page.tsx
+
+Deskripsi:
+  Buat dan kelola kode promo yang bisa dipakai pelanggan saat checkout.
+
+Fungsi Utama:
+  - Tambah kode diskon: kode unik, persentase diskon, batas penggunaan
+  - Aktifkan / nonaktifkan kode
+  - Lihat berapa kali kode sudah dipakai
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 17: KELOLA PELANGGAN
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /admin/customers
+File kode : app/admin/customers/page.tsx
+
+Deskripsi:
+  Daftar semua pelanggan yang pernah melakukan booking.
+
+Fungsi Utama:
+  - Tampilkan nama, nomor HP, email, jumlah booking, total belanja
+  - Klik untuk lihat riwayat booking pelanggan
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 18: LAPORAN PENDAPATAN
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /admin/reports
+File kode : app/admin/reports/page.tsx
+
+Deskripsi:
+  Laporan pendapatan dan statistik booking dalam periode tertentu.
+
+Fungsi Utama:
+  - Filter berdasarkan bulan/tahun
+  - Total pendapatan, jumlah booking, rata-rata nilai order
+  - Grafik pendapatan per periode (Recharts)
+  - Daftar produk terlaris
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 19: KELOLA KATEGORI
+────────────────────────────────────────────────────────────────────────────────
+Halaman  : /admin/categories
+File kode : app/admin/categories/page.tsx
+
+Deskripsi:
+  Tambah dan kelola kategori produk (misal: Tenda, Kompor, Sepatu, dll).
+
+================================================================================
+                     BAGIAN 3 — FITUR TEKNIS / SISTEM
+================================================================================
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 20: SISTEM STOK REALTIME PER UKURAN
+────────────────────────────────────────────────────────────────────────────────
+File kode : app/api/products/route.ts
+
+Deskripsi:
+  Ini adalah inti dari sistem stok realtime. Setiap kali katalog atau
+  halaman detail dimuat dengan rentang tanggal, API ini menghitung
+  stok yang tersedia secara akurat.
+
+Cara Kerja:
+  1. Ambil semua produk dari tabel "products" (termasuk kolom sizes JSONB)
+  2. Cari booking yang tanggalnya overlap dengan rentang tanggal yang diminta
+     (status: pending / confirmed / active)
+  3. Hitung qty terbooking per produk PER UKURAN dari tabel "booking_items"
+     menggunakan kolom "selected_size"
+  4. Kurangi stok asli per ukuran dengan qty terbooking per ukuran
+  5. Kembalikan data produk dengan stok yang sudah diperhitungkan booking
+
+Contoh:
+  Sepatu ukuran 40 stok asli = 10
+  Ada booking aktif di tanggal tersebut: 3 unit ukuran 40
+  → Stok tersedia yang dikembalikan API: 10 - 3 = 7
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 21: SIMPAN UKURAN PADA BOOKING
+────────────────────────────────────────────────────────────────────────────────
+File kode : app/api/bookings/route.ts, lib/booking.ts, app/payment/page.tsx
+
+Deskripsi:
+  Saat pelanggan checkout, ukuran yang dipilih untuk setiap item
+  disimpan ke database sehingga stok per ukuran bisa dihitung dengan benar.
+
+Cara Kerja:
+  1. Pelanggan memilih ukuran di halaman detail produk
+  2. selectedSize disimpan di cart-store (Zustand + localStorage)
+  3. Saat checkout → selectedSize diteruskan ke sessionStorage
+  4. Di halaman payment → selectedSize diteruskan ke lib/booking.ts
+  5. lib/booking.ts menyertakan selectedSize di payload ke API bookings
+  6. API bookings menyimpan selected_size ke kolom di tabel booking_items
+  7. Selanjutnya, API products bisa menghitung stok per ukuran dari data ini
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 22: NOTIFIKASI WHATSAPP ADMIN
+────────────────────────────────────────────────────────────────────────────────
+File kode : lib/whatsapp-service.ts
+
+Deskripsi:
+  Saat pelanggan berhasil melakukan booking, admin otomatis menerima
+  pesan WhatsApp berisi detail pesanan.
+
+Isi pesan:
+  - Nomor order
+  - Nama dan kontak pelanggan
+  - Daftar item + ukuran + quantity
+  - Tanggal sewa dan durasi
+  - Total pembayaran dan metode bayar
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 23: UPLOAD FOTO PRODUK
+────────────────────────────────────────────────────────────────────────────────
+File kode : app/api/upload/route.ts
+
+Deskripsi:
+  API endpoint untuk upload foto produk ke Supabase Storage.
+  Mendukung upload foto utama dan foto galeri tambahan.
+
+────────────────────────────────────────────────────────────────────────────────
+FITUR 24: VALIDASI KODE DISKON
+────────────────────────────────────────────────────────────────────────────────
+File kode : app/api/discounts/validate/route.ts
+
+Deskripsi:
+  API endpoint yang memvalidasi kode diskon saat pelanggan memasukkannya
+  di halaman checkout.
+
+Validasi yang dilakukan:
+  - Kode ada di database
+  - Status aktif (is_active = true)
+  - Belum melewati batas penggunaan (max_uses)
+  - Mengembalikan persentase diskon jika valid
+
+================================================================================
+                         BAGIAN 4 — STRUKTUR DATABASE
+================================================================================
+
+Tabel utama di Supabase (PostgreSQL):
+
+┌─────────────────┬────────────────────────────────────────────────────────┐
+│  Nama Tabel     │  Fungsi                                                │
+├─────────────────┼────────────────────────────────────────────────────────┤
+│  products       │  Data produk (nama, harga, stok, sizes JSONB, gambar) │
+│  bookings       │  Data booking pelanggan (tanggal, status, total)      │
+│  booking_items  │  Item per booking + kolom selected_size (ukuran)      │
+│  discount_codes │  Kode promo dan penggunaannya                         │
+│  reviews        │  Ulasan dan rating produk dari pelanggan              │
+│  users          │  Data admin (username, password hash)                 │
+└─────────────────┴────────────────────────────────────────────────────────┘
+
+Kolom penting terkait fitur ukuran:
+  - products.sizes       : JSONB — [{\"size\":\"40\",\"stock\":10},{\"size\":\"41\",\"stock\":8}]
+  - products.images      : TEXT[] — array URL foto galeri tambahan
+  - booking_items.selected_size : TEXT — ukuran yang dipesan (NULL jika tanpa ukuran)
+
+================================================================================
+
+Terakhir diperbarui: 2026-07-18 | GasOutdoor CKR

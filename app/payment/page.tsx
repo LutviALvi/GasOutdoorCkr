@@ -26,6 +26,7 @@ interface CheckoutData {
     productName: string
     quantity: number
     pricePerTrip: number
+    selectedSize?: string // Ukuran yang dipilih customer (opsional, hanya untuk produk berukuran)
   }>
   rentalPeriod: {
     from: string
@@ -98,6 +99,7 @@ export default function PaymentPage() {
           productId: it.productId,
           quantity: it.quantity,
           pricePerDay: it.pricePerTrip,
+          selectedSize: it.selectedSize, // Teruskan ukuran yang dipilih ke createBooking
         })),
         discountCode: checkoutData.discountCode,
         discountPercentage: checkoutData.discountPercentage,
@@ -109,10 +111,12 @@ export default function PaymentPage() {
       await sendOrderToWhatsApp({
         bookingId,
         customer: checkoutData.customer,
+        // Sertakan ukuran dalam list item yang dikirim ke WhatsApp
         items: checkoutData.items.map((l) => ({
           productName: l.productName,
           quantity: l.quantity,
           pricePerTrip: l.pricePerTrip,
+          selectedSize: l.selectedSize, // Ukuran yang dipilih (opsional)
         })),
         rentalPeriod: {
           from: new Date(checkoutData.rentalPeriod.from),

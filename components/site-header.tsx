@@ -15,7 +15,7 @@ export default function SiteHeader() {
 	// Pastikan komponen hanya render bagian interaktif setelah client-mount
 	// Ini untuk mencegah 'Hydration Error' karena perbedaan server vs client
 	useEffect(() => setMounted(true), []);
-	
+
 	// Hitung total jumlah item di keranjang
 	const count = items.reduce((acc, it) => acc + it.quantity, 0);
 
@@ -43,10 +43,10 @@ export default function SiteHeader() {
 						<Link href="/booking-status">Cek Booking</Link>
 					</Button>
 					<Button asChild variant="ghost" className="hover:bg-primary/10">
-						<Link href="/#cara-sewa">Cara Sewa</Link>
+						<Link href="/cara-sewa">Cara Sewa</Link>
 					</Button>
 					<Button asChild variant="ghost" className="hover:bg-primary/10">
-						<Link href="/#kontak">Kontak</Link>
+						<Link href="/kontak">Kontak</Link>
 					</Button>
 					{/* Tombol Admin disembunyikan sementara */}
 					{/* <Button asChild variant="ghost" className="hover:bg-primary/10">

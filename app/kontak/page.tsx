@@ -29,27 +29,27 @@ export default function KontakPage() {
 		{
 			icon: <MapPin className="w-6 h-6" />,
 			title: 'Alamat',
-			content: 'Jl. Industri No. 123, Cikarang Utama, Bekasi 17550, Jawa Barat, Indonesia',
+			content: 'kp kebon kopi RT/RW 001/001 Sukadami Cikarang Selatan Jawa Barat, Indonesia',
 		},
 		{
 			icon: <Phone className="w-6 h-6" />,
 			title: 'Telepon',
-			content: '+62 21 1234 5678',
+			content: '+62 851 5624 7282',
 		},
 		{
 			icon: <Mail className="w-6 h-6" />,
 			title: 'Email',
-			content: 'info@gasoutdoor.com',
+			content: 'gasoutdoor@gmail.com',
 		},
 		{
 			icon: <MessageCircle className="w-6 h-6" />,
 			title: 'WhatsApp',
-			content: '+62 812 3456 7890',
+			content: '+62 851 5624 7282',
 		},
 		{
 			icon: <Clock className="w-6 h-6" />,
 			title: 'Jam Operasional',
-			content: 'Senin - Jumat: 08:00 - 17:00\nSabtu: 08:00 - 15:00\nMinggu: Tutup',
+			content: 'Senin - Jumat: 08:00 - 22:00\nSabtu: 08:00 - 22:00\nMinggu:08:00 - 122:00 ',
 		},
 		{
 			icon: <Clock className="w-6 h-6" />,
@@ -139,7 +139,7 @@ export default function KontakPage() {
 								width="100%"
 								height="100%"
 								frameBorder="0"
-								src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.9419862476936!2d107.14715!3d-6.2674!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e698d5e7c9c9c9d%3A0x1234567890abcdef!2sCikarang%2C%20Bekasi!5e0!3m2!1sid!2sid!4v1234567890"
+								src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3965.2368772404325!2d107.12022737567354!3d-6.363381862251474!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e699b2f322943bb%3A0x51ecc140c99a43e5!2sGasOutdoor.ckr!5e0!3m2!1sid!2sid!4v1784392396370!5m2!1sid!2sid"
 								allowFullScreen
 								loading="lazy"
 								referrerPolicy="no-referrer-when-downgrade"
@@ -149,7 +149,7 @@ export default function KontakPage() {
 				</div>
 			</section>
 
-			{/* Social Media */}
+			{/* Social Media
 			<section className="bg-primary/5 py-12">
 				<div className="mx-auto max-w-7xl px-4 text-center">
 					<h2 className="text-2xl font-bold text-foreground mb-6">Ikuti Kami</h2>
@@ -168,7 +168,7 @@ export default function KontakPage() {
 						</Button>
 					</div>
 				</div>
-			</section>
+			</section> */}
 
 			<SiteFooter />
 		</main>

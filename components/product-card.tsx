@@ -11,9 +11,9 @@ import { Star, Heart, ShoppingCart } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function ProductCard({ product }: { product?: Product }) {
-	const addItem = useCartStore((s) => s.addItem); // Fungsi untuk tambah ke keranjang
-	const rentalPeriod = useCartStore((s) => s.rentalPeriod); // Mengambil tanggal sewa dari global store
-	
+	const addItem = useCartStore((s) => s.addItem);
+	const rentalPeriod = useCartStore((s) => s.rentalPeriod);
+
 	// Data default jika produk tidak valid (fallback)
 	const p: Product = product ?? {
 		id: 'placeholder',
@@ -27,31 +27,35 @@ export default function ProductCard({ product }: { product?: Product }) {
 		description: 'Deskripsi produk.',
 	};
 
-	// Fungsi helper untuk menentukan warna label kategori
+	// Cek apakah produk memiliki pilihan ukuran
+	const hasSizes = Array.isArray(p.sizes) && p.sizes.length > 0;
+
+	// Fungsi helper untuk warna label kategori
 	const getCategoryColor = (category: string) => {
 		switch (category) {
-			case 'Tenda':
-				return 'bg-gradient-to-r from-brand-teal to-brand-sage text-white';
-			case 'Tidur':
-				return 'bg-gradient-to-r from-brand-orange to-brand-coral text-white';
-			case 'Dapur':
-				return 'bg-gradient-to-r from-brand-sage to-brand-mint text-brand-navy';
-			case 'Penerangan':
-				return 'bg-gradient-to-r from-brand-sunset to-brand-orange text-white';
-			case 'Kursi/Meja':
-				return 'bg-gradient-to-r from-brand-navy to-brand-teal text-white';
-			default:
-				return 'bg-gradient-to-r from-brand-lavender to-brand-mint text-brand-navy';
+			case 'Tenda': return 'bg-gradient-to-r from-brand-teal to-brand-sage text-white';
+			case 'Tidur': return 'bg-gradient-to-r from-brand-orange to-brand-coral text-white';
+			case 'Dapur': return 'bg-gradient-to-r from-brand-sage to-brand-mint text-brand-navy';
+			case 'Penerangan': return 'bg-gradient-to-r from-brand-sunset to-brand-orange text-white';
+			case 'Kursi/Meja': return 'bg-gradient-to-r from-brand-navy to-brand-teal text-white';
+			default: return 'bg-gradient-to-r from-brand-lavender to-brand-mint text-brand-navy';
 		}
 	};
 
-	// Cek apakah user sudah pilih tanggal sewa
 	const isDateSelected = rentalPeriod?.from && rentalPeriod?.to;
 
+	// Jika produk punya ukuran, hitung total stok gabungan semua ukuran
+	const totalSizeStock = hasSizes
+		? p.sizes!.reduce((sum, s) => sum + s.stock, 0)
+		: p.stock;
+
 	const handleAddToCart = () => {
-		// Tambahkan item ke keranjang belanja
+		// Jika produk punya ukuran, arahkan ke halaman detail untuk pilih ukuran
+		if (hasSizes) {
+			window.location.href = `/products/${p.slug}`;
+			return;
+		}
 		addItem(p.id, 1);
-		// Munculkan notifikasi sukses (Toast)
 		toast.success(`${p.name} ditambahkan ke keranjang!`, {
 			description: 'Klik keranjang untuk melihat pesanan Anda.',
 			icon: <ShoppingCart className="h-4 w-4" />,
@@ -81,29 +85,56 @@ export default function ProductCard({ product }: { product?: Product }) {
 					</Button>
 				</div>
 			</div>
+
 			<CardHeader className="pb-2">
 				<CardTitle className="text-base line-clamp-1 group-hover:text-brand-teal transition-colors duration-300">{p.name}</CardTitle>
 			</CardHeader>
-			<CardContent className="text-sm text-muted-foreground flex-1 space-y-3">
+
+			<CardContent className="text-sm text-muted-foreground flex-1 space-y-2">
 				<div className="flex items-baseline gap-1">
-					<span className="text-2xl font-bold bg-gradient-to-r from-brand-teal via-brand-sage to-brand-orange bg-clip-text text-transparent">Rp{p.pricePerTrip.toLocaleString('id-ID')}</span>
+					<span className="text-2xl font-bold bg-gradient-to-r from-brand-teal via-brand-sage to-brand-orange bg-clip-text text-transparent">
+						Rp{p.pricePerTrip.toLocaleString('id-ID')}
+					</span>
 					<span className="text-brand-navy/60">/trip</span>
 				</div>
+
 				<div className="flex items-center justify-between">
 					<span className="text-brand-navy/70">
-						Stok: <span className="font-semibold text-brand-teal">{p.stock}</span>
+						{hasSizes
+							? <>Stok: <span className="font-semibold text-brand-teal">{totalSizeStock}</span> unit</>
+							: <>Stok: <span className="font-semibold text-brand-teal">{p.stock}</span></>
+						}
 					</span>
-						{/* 5-Star Rating Display */}
-						<div className="flex items-center gap-1">
-							<div className="flex">
-								{[...Array(5)].map((_, i) => (
-									<Star key={i} className="h-3 w-3 text-brand-sunset fill-current" />
-								))}
-							</div>
-							<span className="text-xs font-medium text-brand-navy/70 ml-1">5.0</span>
+					<div className="flex items-center gap-1">
+						<div className="flex">
+							{[...Array(5)].map((_, i) => (
+								<Star key={i} className="h-3 w-3 text-brand-sunset fill-current" />
+							))}
 						</div>
+						<span className="text-xs font-medium text-brand-navy/70 ml-1">5.0</span>
 					</div>
+				</div>
+
+				{/* Tampilkan chip ukuran jika produk punya sizes */}
+				{hasSizes && (
+					<div className="flex flex-wrap gap-1 pt-1">
+						{p.sizes!.map(sv => (
+							<span
+								key={sv.size}
+								className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium border ${
+									sv.stock <= 0
+										? 'border-muted text-muted-foreground/40 line-through'
+										: 'border-brand-teal/40 text-brand-teal bg-brand-teal/5'
+								}`}
+								title={sv.stock <= 0 ? 'Stok habis' : `Stok: ${sv.stock} unit`}
+							>
+								{sv.size}
+							</span>
+						))}
+					</div>
+				)}
 			</CardContent>
+
 			<CardFooter className="pt-0">
 				<div className="flex w-full gap-2">
 					<Button asChild variant="outline" className="w-1/2 border-brand-sage/40 hover:bg-brand-mint/20 bg-transparent text-brand-navy hover:text-brand-teal transition-colors text-xs md:text-sm">
@@ -112,9 +143,14 @@ export default function ProductCard({ product }: { product?: Product }) {
 					<Button
 						className="w-1/2 bg-gradient-to-r from-brand-teal to-brand-orange hover:from-brand-teal/90 hover:to-brand-orange/90 shadow-lg hover:shadow-xl transition-all duration-300 text-xs md:text-sm"
 						onClick={handleAddToCart}
-						disabled={p.stock <= 0 || !isDateSelected}
-						title={!isDateSelected ? 'Pilih tanggal sewa terlebih dahulu' : ''}>
-						Tambah
+						disabled={(!hasSizes && p.stock <= 0) || !isDateSelected}
+						title={
+							!isDateSelected ? 'Pilih tanggal sewa terlebih dahulu'
+							: hasSizes ? 'Pilih ukuran di halaman detail'
+							: ''
+						}
+					>
+						{hasSizes ? 'Pilih Ukuran' : 'Tambah'}
 					</Button>
 				</div>
 			</CardFooter>

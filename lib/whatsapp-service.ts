@@ -15,6 +15,7 @@ export interface OrderDetails {
 		productName: string;
 		quantity: number;
 		pricePerTrip: number;
+		selectedSize?: string; // Ukuran yang dipilih (opsional, hanya untuk produk berukuran)
 	}>;
 	rentalPeriod: {
 		from: Date;
@@ -32,8 +33,12 @@ export interface OrderDetails {
 export async function sendOrderToWhatsApp(order: OrderDetails) {
 	const adminPhone = '+6285156247282';
 
-	// Format order message with invoice
-	const itemsList = order.items.map((item) => `• ${item.productName} x${item.quantity} = Rp${(item.pricePerTrip * item.quantity).toLocaleString('id-ID')}`).join('\n');
+	// Format daftar item pesanan untuk pesan WhatsApp
+	// Jika produk memiliki ukuran, sertakan ukuran dalam baris item
+	const itemsList = order.items.map((item) => {
+		const sizeInfo = item.selectedSize ? ` (Ukuran: ${item.selectedSize})` : '';
+		return `• ${item.productName}${sizeInfo} x${item.quantity} = Rp${(item.pricePerTrip * item.quantity).toLocaleString('id-ID')}`;
+	}).join('\n');
 
 	const discountSection =
 		order.discountPercentage && order.discountPercentage > 0 ? `   Diskon (${order.discountCode} - ${order.discountPercentage}%): -Rp${(order.discountAmount ?? 0).toLocaleString('id-ID')}\n` : '';

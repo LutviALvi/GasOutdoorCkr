@@ -4,6 +4,7 @@ export type BookingItem = {
   productId: string
   quantity: number
   pricePerDay: number
+  selectedSize?: string // Ukuran yang dipilih customer (opsional, untuk produk ber-ukuran)
 }
 
 export type Booking = {
@@ -50,7 +51,8 @@ export async function createBooking(input: {
     items: input.items.map(item => ({
         productId: item.productId,
         quantity: item.quantity,
-        pricePerTrip: item.pricePerDay // Map internal pricePerDay to API's pricePerTrip
+        pricePerTrip: item.pricePerDay, // Map internal pricePerDay to API's pricePerTrip
+        selectedSize: item.selectedSize ?? null, // Ukuran yang dipilih — WAJIB diteruskan ke API
     })),
     discountCode: input.discountCode,
     discountPercentage: input.discountPercentage,

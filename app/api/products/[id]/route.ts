@@ -49,10 +49,12 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
         slug: body.slug,
         name: body.name,
         category: body.category,
-        price_per_day: body.pricePerDay,
-        price_per_trip: body.pricePerTrip,
+        price_per_day: body.price_per_day ?? body.pricePerDay,
+        price_per_trip: body.price_per_trip ?? body.pricePerTrip,
         stock: body.stock,
         image: body.image,
+        images: body.images || [],    // Array foto tambahan galeri
+        sizes: body.sizes || [],      // Array pilihan ukuran
         description: body.description,
         updated_at: new Date().toISOString(),
       })

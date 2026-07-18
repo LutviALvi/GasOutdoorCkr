@@ -13,7 +13,9 @@ export type Product = {
   pricePerTrip?: number
   stock: number
   image: string
+  images?: string[]   // Array foto tambahan untuk galeri
   description: string
+  sizes?: { size: string; stock: number }[]  // Pilihan ukuran DENGAN stok per ukuran
   rating?: number
   reviewCount?: number
   created_at?: string

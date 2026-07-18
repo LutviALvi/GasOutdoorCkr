@@ -20,6 +20,7 @@ interface BookingItem {
 	product_id: string;
 	quantity: number;
 	price_per_trip: number;
+	selected_size?: string | null; // Ukuran yang dipilih customer (null jika produk tanpa ukuran)
 	products?: {
 		name: string;
 		image: string;
@@ -399,7 +400,13 @@ export default function AdminOrdersPage() {
 										<span className="font-medium">Item: </span>
 										{booking.booking_items?.map((item, idx) => (
 											<span key={idx}>
-												{item.products?.name || 'Produk'} x{item.quantity}
+												{item.products?.name || 'Produk'} {/* Tampilkan ukuran jika produk memiliki pilihan ukuran */}
+												{item.selected_size && (
+													<div className="text-xs text-muted-foreground">
+														Ukuran: <span className="font-medium text-foreground">{item.selected_size}</span>
+													</div>
+												)}
+												x {item.quantity}
 												{idx < (booking.booking_items?.length || 0) - 1 ? ', ' : ''}
 											</span>
 										)) || 'Tidak ada item'}
@@ -454,7 +461,14 @@ export default function AdminOrdersPage() {
 															<div className="mt-1 space-y-1">
 																{selectedBooking.booking_items?.map((item, idx) => (
 																	<p key={idx}>
-																		{item.products?.name || 'Produk'} x{item.quantity} - Rp
+																		{item.products?.name || 'Produk'}
+																		{item.selected_size && (
+																			<span className="text-xs text-muted-foreground">
+																				{' '}
+																				(Ukuran : <span className="font-medium text-foreground">{item.selected_size}</span>)
+																			</span>
+																		)}{' '}
+																		x{item.quantity} - Rp
 																		{(item.price_per_trip * item.quantity).toLocaleString('id-ID')}
 																	</p>
 																))}

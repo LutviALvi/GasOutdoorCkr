@@ -41,12 +41,14 @@ export async function POST(request: NextRequest) {
 
     if (bookingError) throw bookingError
 
-    // 3. Insert booking items
+    // 3. Masukkan item-item yang dipesan ke tabel booking_items
+    // Sertakan selected_size agar stok per ukuran bisa dihitung dengan akurat
     const itemsToInsert = body.items.map((item: any) => ({
       booking_id: booking.id,
       product_id: item.productId,
       quantity: item.quantity,
-      price_per_trip: item.pricePerTrip
+      price_per_trip: item.pricePerTrip,
+      selected_size: item.selectedSize ?? null, // Ukuran yang dipilih (NULL jika produk tanpa ukuran)
     }))
 
     const { error: itemsError } = await supabaseAdmin
