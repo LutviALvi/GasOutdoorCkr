@@ -103,10 +103,10 @@ export default function SiteHeader() {
 							<Link href="/booking-status">Cek Booking</Link>
 						</Button>
 						<Button asChild variant="ghost" className="justify-start hover:bg-primary/10" onClick={() => setMobileMenuOpen(false)}>
-							<Link href="/#cara-sewa">Cara Sewa</Link>
+							<Link href="/cara-sewa">Cara Sewa</Link>
 						</Button>
 						<Button asChild variant="ghost" className="justify-start hover:bg-primary/10" onClick={() => setMobileMenuOpen(false)}>
-							<Link href="/#kontak">Kontak</Link>
+							<Link href="/kontak">Kontak</Link>
 						</Button>
 						{/* <Button asChild variant="ghost" className="justify-start hover:bg-primary/10" onClick={() => setMobileMenuOpen(false)}>
 							<Link href="/admin">Admin</Link>
